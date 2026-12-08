@@ -9,7 +9,7 @@ test.describe('Student Examination End-to-End Flow', () => {
     // 1. Demo student login
     await page.getByTestId('demo-student-login').click();
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByText(/Welcome back, Aarav Sharma/i)).toBeVisible();
+    await expect(page.getByText(/Welcome back, E\.Gowtham/i)).toBeVisible();
 
     // 2. Examination selection
     await page.getByRole('link', { name: /^Examinations$/i }).click();

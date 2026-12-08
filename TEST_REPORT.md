@@ -10,7 +10,7 @@
 | End-to-End (Firefox & WebKit) | `npx playwright test --project=firefox --project=webkit` | Unverified | Firefox and WebKit browser binaries not installed in environment |
 | Responsive Viewport Check | `node scripts/verify-ui-and-screenshots.mjs` | Passed | 0 horizontal overflows across 320, 375, 425, 768, 1024, 1440, 1920px; 0 console errors; 0 failed asset requests |
 | Production Build | `npm run build` | Passed | Clean Vite bundle in `dist/` |
-| Lighthouse Audit (Desktop/Landing) | `node scripts/run-lighthouse.mjs` | Passed | Performance: 97, Accessibility: 95, Best Practices: 100, SEO: 91 |
+| Lighthouse Audit (Landing) | `node scripts/run-lighthouse.mjs` | Passed | Performance: 96, Accessibility: 100, Best Practices: 100, SEO: 91 |
 
 ---
 
@@ -64,7 +64,7 @@ All 23 required user & edge-case scenarios passed on Chromium:
 16. Administrator question editing
 17. Administrator exam deletion with confirmation modal
 18. Invalid route (404) & unauthorized admin route handling
-19. Mobile responsiveness (320px/375px zero overflow)
+19. Mobile responsiveness (320px/375px zero overflow) & mobile exam palette drawer at 375px
 20. Dark mode persistence across reloads
 21. Duplicate submission prevention
 22. Corrupted `localStorage` automatic recovery

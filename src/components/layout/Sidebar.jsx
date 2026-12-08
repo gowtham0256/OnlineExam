@@ -15,24 +15,13 @@ import {
 
 export function SidebarContent({ onNavigate }) {
   const { user, isAdmin, logout } = useAuth();
-
   const linkClass = ({ isActive }) => `nav-link ${isActive ? 'active' : ''}`.trim();
 
   return (
     <>
-      <div className="sidebar-brand" style={{ justifyContent: 'space-between' }}>
-        <Link
-          to="/"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.6rem',
-            color: 'var(--text-primary)',
-            textDecoration: 'none',
-          }}
-          onClick={onNavigate}
-        >
-          <IconBrandLogo size={26} />
+      <div className="sidebar-brand">
+        <Link to="/" className="brand-link" onClick={onNavigate}>
+          <IconBrandLogo size={24} />
           <span>ExamFlow</span>
         </Link>
         {onNavigate && (
@@ -48,7 +37,7 @@ export function SidebarContent({ onNavigate }) {
       </div>
 
       <nav className="sidebar-nav" aria-label="Workspace navigation">
-        <div className="sidebar-section-label">Assessment</div>
+        <div className="sidebar-section-label">Assessments</div>
         <NavLink to="/dashboard" className={linkClass} onClick={onNavigate}>
           <IconDashboard size={17} />
           <span>Dashboard</span>
@@ -85,33 +74,13 @@ export function SidebarContent({ onNavigate }) {
 
       <div className="sidebar-footer">
         {user && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              marginBottom: '0.65rem',
-              padding: '0.25rem',
-            }}
-          >
+          <div className="sidebar-user-row">
             <span className="avatar" aria-hidden="true">
               {getInitials(user.name)}
             </span>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div
-                style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                {user.name}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>
-                {user.role} (Demo)
-              </div>
+            <div className="sidebar-user-meta">
+              <div className="sidebar-user-name">{user.name}</div>
+              <div className="sidebar-user-role">{user.role} (Demo)</div>
             </div>
           </div>
         )}

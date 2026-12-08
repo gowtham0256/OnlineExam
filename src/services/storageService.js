@@ -189,22 +189,34 @@ export function saveSettings(settings) {
   return safeWriteStorage(STORAGE_KEYS.SETTINGS, next, 'local');
 }
 
+function migrateDefaultProfileName(user) {
+  if (!user) return user;
+  if (
+    (user.id === 'demo-student-1' && user.name === 'Aarav Sharma') ||
+    (user.id === 'demo-admin-1' && user.name === 'Dr. Meera Nair')
+  ) {
+    return { ...user, name: 'E.Gowtham' };
+  }
+  return user;
+}
+
 export function loadUsers() {
-  return loadValidatedCollection(
+  const res = loadValidatedCollection(
     STORAGE_KEYS.USERS,
     (u) => u && typeof u.id === 'string' && typeof u.email === 'string' && typeof u.name === 'string',
     DEMO_PROFILES
   );
+  return { ...res, items: res.items.map(migrateDefaultProfileName) };
 }
 
 export function loadSessionUser() {
   const localRes = safeReadStorage(STORAGE_KEYS.SESSION, null, 'local');
   if (localRes.data && localRes.data.schemaVersion === SCHEMA_VERSION && localRes.data.user?.id) {
-    return localRes.data.user;
+    return migrateDefaultProfileName(localRes.data.user);
   }
   const sessionRes = safeReadStorage(STORAGE_KEYS.SESSION, null, 'session');
   if (sessionRes.data && sessionRes.data.schemaVersion === SCHEMA_VERSION && sessionRes.data.user?.id) {
-    return sessionRes.data.user;
+    return migrateDefaultProfileName(sessionRes.data.user);
   }
   return null;
 }

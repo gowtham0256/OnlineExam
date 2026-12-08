@@ -44,26 +44,15 @@ export function AppLayout() {
             >
               <IconMenu size={20} />
             </button>
-            <span
-              style={{
-                fontSize: '0.85rem',
-                color: 'var(--text-muted)',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              Simulated Frontend Environment • {user?.role === 'admin' ? 'Administrator' : 'Student'} Mode
+            <span className="topbar-env-label">
+              {user?.role === 'admin' ? 'Administrator Portal' : 'Student Portal'} (Demo Mode)
             </span>
           </div>
 
           <div className="topbar-right">
             {activeAttempt && (
-              <Link
-                to={`/exam/${activeAttempt.examId}/take`}
-                className="btn btn-primary btn-sm"
-              >
-                Resume Active Exam
+              <Link to={`/exam/${activeAttempt.examId}/take`} className="btn btn-primary btn-sm">
+                Resume Exam
               </Link>
             )}
             <ThemeToggle />
@@ -73,9 +62,8 @@ export function AppLayout() {
         <main id="main-content" className="app-content">
           {storageWarning && (
             <div
-              className="alert alert-warning no-print"
+              className="alert alert-warning no-print section-gap row-between"
               role="alert"
-              style={{ marginBottom: '1rem', justifyContent: 'space-between', alignItems: 'center' }}
             >
               <span>{storageWarning}</span>
               <button

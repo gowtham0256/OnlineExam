@@ -116,8 +116,10 @@ try {
 
   // 3. Admin Console screenshot in dark mode
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`${BASE_URL}/auth`, { waitUntil: 'networkidle' });
-  await page.getByTestId('demo-admin-login').click();
+  await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' });
+  await page.getByLabel(/Email Address/i).fill('admin@examflow.demo');
+  await page.getByLabel(/Demo Access Code/i).fill('demo1234');
+  await page.getByRole('button', { name: /^Sign In$/i }).click();
   await page.waitForURL(/\/admin/);
   await page.getByRole('button', { name: /Switch to dark theme/i }).click();
   await page.waitForTimeout(300);

@@ -17,9 +17,9 @@ export function QuestionPalette({
 
   return (
     <aside className="palette-card" aria-label="Question navigation panel">
-      <div className="card-header" style={{ marginBottom: '0.5rem' }}>
+      <div className="card-header" style={{ marginBottom: '0.4rem' }}>
         <h2 className="card-title">Question Palette</h2>
-        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+        <span className="text-small">
           {summary.answered + summary.answeredReview}/{summary.total} answered
         </span>
       </div>
@@ -43,7 +43,7 @@ export function QuestionPalette({
               onClick={() => onSelectQuestion(idx)}
               aria-label={`Question ${idx + 1}: ${statusLabel}${isCurrent ? ' (current)' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
-              title={`Q${idx + 1} — ${statusLabel}`}
+              title={`Q${idx + 1} - ${statusLabel}`}
             >
               <span>{idx + 1}</span>
               {status === QUESTION_STATUS.ANSWERED_REVIEW && (
@@ -56,49 +56,24 @@ export function QuestionPalette({
 
       <div className="palette-legend">
         <div className="legend-item">
-          <span
-            className="legend-swatch"
-            style={{ backgroundColor: 'var(--bg-surface-muted)', borderColor: 'var(--border-strong)' }}
-          />
+          <span className="legend-swatch legend-swatch-not-visited" aria-hidden="true" />
           <span>Not Visited ({summary.notVisited})</span>
         </div>
         <div className="legend-item">
-          <span
-            className="legend-swatch"
-            style={{ backgroundColor: 'var(--color-error-soft)', borderColor: 'var(--color-error)' }}
-          />
+          <span className="legend-swatch legend-swatch-unanswered" aria-hidden="true" />
           <span>Unanswered ({summary.unanswered})</span>
         </div>
         <div className="legend-item">
-          <span
-            className="legend-swatch"
-            style={{ backgroundColor: 'var(--color-success-soft)', borderColor: 'var(--color-success)' }}
-          />
+          <span className="legend-swatch legend-swatch-answered" aria-hidden="true" />
           <span>Answered ({summary.answered})</span>
         </div>
         <div className="legend-item">
-          <span
-            className="legend-swatch"
-            style={{ backgroundColor: 'var(--color-review-soft)', borderColor: 'var(--color-review)' }}
-          />
+          <span className="legend-swatch legend-swatch-review" aria-hidden="true" />
           <span>Review ({summary.review})</span>
         </div>
         <div className="legend-item" style={{ gridColumn: 'span 2' }}>
-          <span
-            className="legend-swatch"
-            style={{ backgroundColor: 'var(--color-review-soft)', borderColor: 'var(--color-review)' }}
-          >
-            <span
-              style={{
-                position: 'absolute',
-                top: -3,
-                right: -3,
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                backgroundColor: 'var(--color-success)',
-              }}
-            />
+          <span className="legend-swatch legend-swatch-review" aria-hidden="true">
+            <span className="legend-swatch-dot" />
           </span>
           <span>Answered &amp; Marked ({summary.answeredReview})</span>
         </div>

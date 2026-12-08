@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../components/common/Button.jsx';
-import { IconAlert, IconFlag, IconFullscreen } from '../components/common/Icons.jsx';
+import { IconAlert, IconFlag, IconFullscreen, IconMenu, IconX } from '../components/common/Icons.jsx';
 import { Modal } from '../components/common/Modal.jsx';
 import { ExamTimer } from '../components/examination/ExamTimer.jsx';
 import { ProgressBar } from '../components/examination/ProgressBar.jsx';
@@ -22,6 +22,7 @@ export default function ExamTakePage() {
   const { showToast } = useToast();
 
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
 
   const matchingAttempt =
     activeAttempt && activeAttempt.examId === examId ? activeAttempt : null;
@@ -29,6 +30,7 @@ export default function ExamTakePage() {
   const handleSubmitted = useCallback(
     (submissionRecord, reason) => {
       setSubmitModalOpen(false);
+      setMobilePaletteOpen(false);
       if (reason === 'timeout') {
         showToast('Time expired. Your examination was automatically submitted.', 'warning');
       } else {
@@ -40,7 +42,7 @@ export default function ExamTakePage() {
   );
 
   const handleTabSwitchWarning = useCallback(() => {
-    showToast('Tab switch detected. Please remain on the examination screen.', 'warning');
+    showToast('Tab switch detected. Please remain on the examination page.', 'warning');
   }, [showToast]);
 
   const {
@@ -76,7 +78,6 @@ export default function ExamTakePage() {
     onExpire: handleExpire,
   });
 
-  // Auto-enter fullscreen if preference is enabled and browser allows it
   useEffect(() => {
     if (attempt && settings.preferFullscreen && !document.fullscreenElement) {
       toggleFullscreen();
@@ -86,26 +87,15 @@ export default function ExamTakePage() {
   if (!matchingAttempt || !attempt) {
     const latestSubmissionForExam = submissions.find((s) => s.examId === examId);
     return (
-      <main
-        className="container"
-        style={{
-          minHeight: '75vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '2rem 1rem',
-        }}
-      >
-        <div className="card" style={{ maxWidth: 500, width: '100%', textAlign: 'center', padding: '2rem' }}>
-          <h1 style={{ fontSize: '1.35rem', marginBottom: '0.5rem' }}>
-            No Active Examination Session
-          </h1>
-          <p style={{ fontSize: '0.92rem', marginBottom: '1.25rem' }}>
+      <main className="centered-page">
+        <div className="card centered-card">
+          <h1 className="page-title">No Active Examination Session</h1>
+          <p className="text-muted" style={{ marginBottom: '1.25rem' }}>
             {latestSubmissionForExam
-              ? 'This examination attempt has already been submitted. You can inspect your scored report or start a fresh attempt from instructions.'
-              : 'Please review the examination instructions and click Start Examination before entering the test workspace.'}
+              ? 'This examination attempt has already been submitted. View your result report or start a new attempt from instructions.'
+              : 'Review the examination instructions and click Start Examination before entering the test interface.'}
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="row-wrap" style={{ justifyContent: 'center' }}>
             {latestSubmissionForExam && (
               <Link to={`/results/${latestSubmissionForExam.id}`} className="btn btn-primary">
                 View Latest Result
@@ -145,35 +135,29 @@ export default function ExamTakePage() {
       </a>
 
       <header className="exam-topbar">
-        <div style={{ minWidth: 0, flex: '1 1 220px' }}>
-          <div
-            style={{
-              fontSize: '0.78rem',
-              color: 'var(--text-muted)',
-              fontWeight: 500,
-            }}
-          >
-            {attempt.examSnapshot?.category} • Auto-saved
+        <div className="exam-title-wrap">
+          <div className="exam-category-meta">
+            {attempt.examSnapshot?.category} • Auto-saved locally
           </div>
-          <h1
-            style={{
-              fontSize: '1rem',
-              margin: 0,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {attempt.examSnapshot?.title}
-          </h1>
+          <h1 className="exam-title-heading">{attempt.examSnapshot?.title}</h1>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+        <div className="exam-topbar-controls">
           <ExamTimer
             remainingSeconds={remainingSeconds}
             isWarning={isWarning}
             isCritical={isCritical}
           />
+          <Button
+            variant="secondary"
+            size="sm"
+            className="exam-mobile-palette-btn"
+            onClick={() => setMobilePaletteOpen(true)}
+            aria-label="Open question palette"
+          >
+            <IconMenu size={15} />
+            <span>Palette</span>
+          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -194,18 +178,14 @@ export default function ExamTakePage() {
         </div>
       </header>
 
-      <div style={{ maxWidth: 1360, width: '100%', margin: '0 auto', padding: '0.75rem 1rem 0' }}>
+      <div className="exam-progress-strip">
         {otherTabConflict && (
-          <div
-            className="alert alert-danger"
-            role="alert"
-            style={{ marginBottom: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <IconAlert size={18} />
+          <div className="alert alert-danger row-between" role="alert" style={{ marginBottom: '0.65rem' }}>
+            <div className="row-wrap">
+              <IconAlert size={17} />
               <span>
-                <strong>Multiple Tabs Detected:</strong> This active attempt was also opened in
-                another tab. Keep only one tab active to avoid overwriting responses.
+                <strong>Multiple Tabs Detected:</strong> This attempt is open in another tab. Keep
+                only one tab active to avoid overwriting responses.
               </span>
             </div>
             <Button size="sm" variant="secondary" onClick={dismissOtherTabConflict}>
@@ -285,15 +265,52 @@ export default function ExamTakePage() {
           </div>
         </div>
 
-        <QuestionPalette
-          questions={questions}
-          answers={attempt.answers}
-          visitedIds={attempt.visitedIds}
-          markedReviewIds={attempt.markedReviewIds}
-          currentIndex={attempt.currentIndex}
-          onSelectQuestion={goToQuestion}
-        />
+        <div className="exam-desktop-palette">
+          <QuestionPalette
+            questions={questions}
+            answers={attempt.answers}
+            visitedIds={attempt.visitedIds}
+            markedReviewIds={attempt.markedReviewIds}
+            currentIndex={attempt.currentIndex}
+            onSelectQuestion={goToQuestion}
+          />
+        </div>
       </main>
+
+      {mobilePaletteOpen && (
+        <div
+          className="drawer-backdrop drawer-backdrop-right"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobilePaletteOpen(false);
+          }}
+        >
+          <div className="drawer-panel-right" role="dialog" aria-modal="true" aria-label="Question palette drawer">
+            <div className="row-between" style={{ marginBottom: '0.75rem' }}>
+              <strong>Questions</strong>
+              <button
+                type="button"
+                className="btn btn-ghost btn-icon"
+                onClick={() => setMobilePaletteOpen(false)}
+                aria-label="Close question palette"
+              >
+                <IconX size={18} />
+              </button>
+            </div>
+            <QuestionPalette
+              questions={questions}
+              answers={attempt.answers}
+              visitedIds={attempt.visitedIds}
+              markedReviewIds={attempt.markedReviewIds}
+              currentIndex={attempt.currentIndex}
+              onSelectQuestion={(idx) => {
+                goToQuestion(idx);
+                setMobilePaletteOpen(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       <Modal
         isOpen={submitModalOpen}
@@ -315,20 +332,10 @@ export default function ExamTakePage() {
         }
       >
         <p>
-          Are you sure you want to submit <strong>{attempt.examSnapshot?.title}</strong>? Once
-          submitted, you cannot change your answers for this attempt.
+          Submit <strong>{attempt.examSnapshot?.title}</strong>? Once submitted, responses for
+          this attempt are locked.
         </p>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: '0.6rem',
-            padding: '0.85rem',
-            borderRadius: 'var(--radius-md)',
-            backgroundColor: 'var(--bg-surface-muted)',
-            fontSize: '0.875rem',
-          }}
-        >
+        <div className="exam-card-meta">
           <div>
             Answered: <strong>{answeredTotal}</strong>
           </div>

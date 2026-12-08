@@ -17,27 +17,19 @@ export function QuestionCard({
 
   return (
     <section className="question-card" aria-label={`Question ${questionNumber} of ${totalQuestions}`}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '0.5rem',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <span className="badge badge-primary">
+      <div className="question-meta-bar">
+        <div className="row-wrap">
+          <strong>
             Question {questionNumber} of {totalQuestions}
-          </span>
+          </strong>
           <span className="badge badge-neutral">
-            {isMultiple ? 'Multiple Answer' : 'Single Choice'}
+            {isMultiple ? 'Multiple Select' : 'Single Choice'}
           </span>
-          {question.topic && <span className="badge badge-neutral">{question.topic}</span>}
+          {question.topic && <span className="text-small">{question.topic}</span>}
           {isMarkedForReview && <span className="badge badge-review">Marked for Review</span>}
         </div>
 
-        <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+        <div className="text-small">
           +{question.marks} marks
           {Number(question.negativeMarks) > 0 ? ` / -${question.negativeMarks} penalty` : ''}
         </div>
@@ -47,7 +39,7 @@ export function QuestionCard({
 
       {options.length === 0 ? (
         <div className="alert alert-warning" role="alert">
-          No options configured for this question. You can skip it or notify an administrator.
+          No options configured for this question. Skip this question or notify an administrator.
         </div>
       ) : (
         <div
@@ -68,7 +60,7 @@ export function QuestionCard({
                 onClick={() => onSelectOption(option.id)}
               >
                 <span className="option-indicator" aria-hidden="true">
-                  {isSelected ? <IconCheck size={14} /> : letter}
+                  {isSelected ? <IconCheck size={13} /> : letter}
                 </span>
                 <span style={{ flex: 1, wordBreak: 'break-word' }}>{option.text}</span>
               </button>

@@ -12,6 +12,7 @@ import { NotFoundPage, UnauthorizedPage } from './pages/ErrorPages.jsx';
 import { ProtectedRoute } from './routes/ProtectedRoute.jsx';
 
 const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
+const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const StudentDashboardPage = lazy(() => import('./pages/StudentDashboardPage.jsx'));
 const ExamListingPage = lazy(() => import('./pages/ExamListingPage.jsx'));
@@ -29,7 +30,9 @@ export function AppRoutes() {
     <Suspense fallback={<PageSkeleton />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<AuthPage initialMode="register" />} />
+        <Route path="/auth" element={<AuthPage initialMode="login" />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
         <Route

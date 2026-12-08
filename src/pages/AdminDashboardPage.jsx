@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../components/common/Button.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
-import { IconBook, IconChart, IconCheck, IconShield } from '../components/common/Icons.jsx';
 import { Input } from '../components/common/Input.jsx';
 import { Modal } from '../components/common/Modal.jsx';
 import { SearchBar } from '../components/common/SearchBar.jsx';
@@ -64,19 +63,16 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState('exams');
   const [searchText, setSearchText] = useState('');
 
-  // Exam Modal state
   const [examModalOpen, setExamModalOpen] = useState(false);
   const [editingExamId, setEditingExamId] = useState(null);
   const [examForm, setExamForm] = useState(EMPTY_EXAM_FORM);
   const [examErrors, setExamErrors] = useState({});
 
-  // Question Modal state
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
   const [editingQuestionId, setEditingQuestionId] = useState(null);
   const [questionForm, setQuestionForm] = useState(EMPTY_QUESTION_FORM);
   const [questionErrors, setQuestionErrors] = useState({});
 
-  // Preview & Delete confirmation modals
   const [previewExam, setPreviewExam] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -158,10 +154,10 @@ export default function AdminDashboardPage() {
 
     if (editingExamId) {
       updateExam(editingExamId, payload);
-      showToast('Examination updated successfully.', 'success');
+      showToast('Examination updated.', 'success');
     } else {
       createExam(payload);
-      showToast('New examination created.', 'success');
+      showToast('Examination created.', 'success');
     }
     setExamModalOpen(false);
   };
@@ -225,10 +221,10 @@ export default function AdminDashboardPage() {
 
     if (editingQuestionId) {
       updateQuestion(editingQuestionId, payload);
-      showToast('Question updated successfully.', 'success');
+      showToast('Question updated.', 'success');
     } else {
       createQuestion(payload, questionForm.attachExamId || null);
-      showToast('Question added to question bank.', 'success');
+      showToast('Question added.', 'success');
     }
     setQuestionModalOpen(false);
   };
@@ -237,10 +233,10 @@ export default function AdminDashboardPage() {
     if (!deleteTarget) return;
     if (deleteTarget.kind === 'exam') {
       deleteExam(deleteTarget.item.id);
-      showToast(`Deleted examination "${deleteTarget.item.title}".`, 'info');
+      showToast(`Deleted "${deleteTarget.item.title}".`, 'info');
     } else {
       deleteQuestion(deleteTarget.item.id);
-      showToast('Question removed from question bank.', 'info');
+      showToast('Question deleted.', 'info');
     }
     setDeleteTarget(null);
   };
@@ -281,9 +277,9 @@ export default function AdminDashboardPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Administrator Console</h1>
+          <h1 className="page-title">Examination Management</h1>
           <p className="page-subtitle">
-            Manage examinations, author questions, configure scoring rules, and inspect attempt snapshots.
+            Manage examinations, edit question banks, and configure marking rules.
           </p>
         </div>
         <div className="page-actions">
@@ -296,46 +292,31 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="grid-stats" style={{ marginBottom: '1.5rem' }}>
+      <div className="grid-stats section-gap">
         <StatCard
-          label="Total Examinations"
+          label="Examinations"
           value={exams.length}
           helper={`${exams.filter((e) => e.published !== false).length} published`}
-          icon={<IconBook size={18} />}
         />
         <StatCard
           label="Question Bank"
           value={questions.length}
-          helper={`Across ${CATEGORIES.length} categories`}
-          icon={<IconShield size={18} />}
+          helper={`Across ${CATEGORIES.length} subjects`}
         />
         <StatCard
-          label="Recorded Attempts"
+          label="Submitted Attempts"
           value={submissions.length}
-          helper="Immutable historical snapshots"
-          icon={<IconCheck size={18} />}
-          accent="success"
+          helper="Historical snapshots kept"
         />
         <StatCard
-          label="Platform Avg Score"
+          label="Average Score"
           value={`${avgPlatformScore}%`}
-          helper="Calculated across attempts"
-          icon={<IconChart size={18} />}
+          helper="Across recorded attempts"
         />
       </div>
 
-      <div
-        className="card"
-        style={{
-          marginBottom: '1.25rem',
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '0.85rem',
-        }}
-      >
-        <div role="tablist" aria-label="Admin sections" style={{ display: 'flex', gap: '0.5rem' }}>
+      <div className="card section-gap row-between">
+        <div role="tablist" aria-label="Admin sections" className="tab-group">
           <Button
             role="tab"
             aria-selected={activeTab === 'exams'}
@@ -356,12 +337,12 @@ export default function AdminDashboardPage() {
           </Button>
         </div>
 
-        <div style={{ width: '100%', maxWidth: 320 }}>
+        <div style={{ width: '100%', maxWidth: 300 }}>
           <SearchBar
             value={searchText}
             onChange={setSearchText}
             placeholder={
-              activeTab === 'exams' ? 'Search examinations...' : 'Search questions or topics...'
+              activeTab === 'exams' ? 'Filter examinations...' : 'Filter questions or topics...'
             }
             ariaLabel="Search admin items"
           />
@@ -371,7 +352,7 @@ export default function AdminDashboardPage() {
       {activeTab === 'exams' ? (
         filteredExams.length === 0 ? (
           <EmptyState
-            title="No examinations match your search"
+            title="No examinations match your filter"
             description="Create a new examination or clear the search input."
           />
         ) : (
@@ -380,12 +361,13 @@ export default function AdminDashboardPage() {
               <thead>
                 <tr>
                   <th scope="col">Title</th>
-                  <th scope="col">Category</th>
+                  <th scope="col">Subject</th>
                   <th scope="col">Questions</th>
                   <th scope="col">Duration</th>
                   <th scope="col">Pass %</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Actions</th>
+                  <th scope="col">Manage</th>
+                  <th scope="col">Remove</th>
                 </tr>
               </thead>
               <tbody>
@@ -396,7 +378,7 @@ export default function AdminDashboardPage() {
                     <tr key={exam.id}>
                       <td>
                         <strong>{exam.title}</strong>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        <div className="text-small">
                           {exam.difficulty} • -{exam.negativeMarks} negative
                         </div>
                       </td>
@@ -410,19 +392,11 @@ export default function AdminDashboardPage() {
                         </span>
                       </td>
                       <td>
-                        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => setPreviewExam(exam)}
-                          >
+                        <div className="row-wrap">
+                          <Button size="sm" variant="secondary" onClick={() => setPreviewExam(exam)}>
                             Preview
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => openEditExam(exam)}
-                          >
+                          <Button size="sm" variant="secondary" onClick={() => openEditExam(exam)}>
                             Edit
                           </Button>
                           <Button
@@ -438,14 +412,16 @@ export default function AdminDashboardPage() {
                           >
                             {isPublished ? 'Unpublish' : 'Publish'}
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => setDeleteTarget({ kind: 'exam', item: exam })}
-                          >
-                            Delete
-                          </Button>
                         </div>
+                      </td>
+                      <td>
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() => setDeleteTarget({ kind: 'exam', item: exam })}
+                        >
+                          Delete
+                        </Button>
                       </td>
                     </tr>
                   );
@@ -456,7 +432,7 @@ export default function AdminDashboardPage() {
         )
       ) : filteredQuestions.length === 0 ? (
         <EmptyState
-          title="No questions match your search"
+          title="No questions match your filter"
           description="Add a new question or clear the search input."
         />
       ) : (
@@ -465,21 +441,22 @@ export default function AdminDashboardPage() {
             <thead>
               <tr>
                 <th scope="col">Prompt</th>
-                <th scope="col">Category &amp; Topic</th>
+                <th scope="col">Subject &amp; Topic</th>
                 <th scope="col">Type</th>
                 <th scope="col">Marks</th>
-                <th scope="col">Actions</th>
+                <th scope="col">Manage</th>
+                <th scope="col">Remove</th>
               </tr>
             </thead>
             <tbody>
               {filteredQuestions.slice(0, 50).map((q) => (
                 <tr key={q.id}>
-                  <td style={{ maxWidth: 420 }}>
+                  <td style={{ maxWidth: 400 }}>
                     <div style={{ fontWeight: 500, wordBreak: 'break-word' }}>{q.prompt}</div>
                   </td>
                   <td>
                     <div>{q.category}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    <div className="text-small">
                       {q.topic} • {q.difficulty}
                     </div>
                   </td>
@@ -488,18 +465,18 @@ export default function AdminDashboardPage() {
                     +{q.marks} / -{q.negativeMarks}
                   </td>
                   <td>
-                    <div style={{ display: 'flex', gap: '0.35rem' }}>
-                      <Button size="sm" variant="secondary" onClick={() => openEditQuestion(q)}>
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() => setDeleteTarget({ kind: 'question', item: q })}
-                      >
-                        Delete
-                      </Button>
-                    </div>
+                    <Button size="sm" variant="secondary" onClick={() => openEditQuestion(q)}>
+                      Edit
+                    </Button>
+                  </td>
+                  <td>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => setDeleteTarget({ kind: 'question', item: q })}
+                    >
+                      Delete
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -515,7 +492,7 @@ export default function AdminDashboardPage() {
         title={editingExamId ? 'Edit Examination' : 'Create Examination'}
         size="lg"
       >
-        <form onSubmit={handleSaveExam} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <form onSubmit={handleSaveExam} className="stack-md">
           <Input
             label="Examination Title"
             required
@@ -533,7 +510,7 @@ export default function AdminDashboardPage() {
           />
           <div className="grid-equal-two">
             <Select
-              label="Category"
+              label="Subject"
               value={examForm.category}
               onChange={(e) => setExamForm((p) => ({ ...p, category: e.target.value }))}
               options={CATEGORIES}
@@ -569,7 +546,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="grid-equal-two">
             <Input
-              label="Default Marks per Question"
+              label="Default Marks"
               type="number"
               min={1}
               step="0.5"
@@ -579,7 +556,7 @@ export default function AdminDashboardPage() {
               error={examErrors.defaultMarks}
             />
             <Input
-              label="Negative Marks per Wrong Answer"
+              label="Negative Marks"
               type="number"
               min={0}
               step="0.25"
@@ -591,19 +568,17 @@ export default function AdminDashboardPage() {
           </div>
 
           <div>
-            <div className="field-label" style={{ marginBottom: '0.4rem' }}>
-              Assign Questions ({examForm.questionIds.length} selected from {examForm.category} / all)
+            <div className="field-label" style={{ marginBottom: '0.35rem' }}>
+              Select Questions ({examForm.questionIds.length} chosen)
             </div>
             <div
+              className="stack-sm"
               style={{
-                maxHeight: 170,
+                maxHeight: 160,
                 overflowY: 'auto',
                 border: '1px solid var(--border-default)',
                 borderRadius: 'var(--radius-md)',
                 padding: '0.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.35rem',
               }}
             >
               {categoryQuestionsForExamModal.map((q) => (
@@ -623,13 +598,13 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.88rem' }}>
+          <label className="row-wrap text-small" style={{ color: 'var(--text-primary)' }}>
             <input
               type="checkbox"
               checked={examForm.published}
               onChange={(e) => setExamForm((p) => ({ ...p, published: e.target.checked }))}
             />
-            <span>Publish immediately to student catalog</span>
+            <span>Publish to student catalog</span>
           </label>
 
           <div className="modal-footer">
@@ -650,7 +625,7 @@ export default function AdminDashboardPage() {
         title={editingQuestionId ? 'Edit Question' : 'Add Question'}
         size="lg"
       >
-        <form onSubmit={handleSaveQuestion} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <form onSubmit={handleSaveQuestion} className="stack-md">
           <Input
             label="Question Prompt"
             required
@@ -662,7 +637,7 @@ export default function AdminDashboardPage() {
 
           <div className="grid-equal-two">
             <Select
-              label="Category"
+              label="Subject"
               value={questionForm.category}
               onChange={(e) => setQuestionForm((p) => ({ ...p, category: e.target.value }))}
               options={CATEGORIES}
@@ -696,7 +671,7 @@ export default function AdminDashboardPage() {
               }
               options={[
                 { value: 'single', label: 'Single Choice' },
-                { value: 'multiple', label: 'Multiple Answer' },
+                { value: 'multiple', label: 'Multiple Select' },
               ]}
             />
           </div>
@@ -724,48 +699,38 @@ export default function AdminDashboardPage() {
             />
           </div>
 
-          <div>
-            <div className="field-label" style={{ marginBottom: '0.4rem' }}>
-              Options &amp; Correct Answer(s)
-            </div>
-            {questionErrors.options && (
-              <div className="field-error" style={{ marginBottom: '0.4rem' }}>
-                {questionErrors.options}
-              </div>
-            )}
+          <div className="stack-sm">
+            <div className="field-label">Options &amp; Correct Answer(s)</div>
+            {questionErrors.options && <div className="field-error">{questionErrors.options}</div>}
             {questionErrors.correctOptionIds && (
-              <div className="field-error" style={{ marginBottom: '0.4rem' }}>
-                {questionErrors.correctOptionIds}
-              </div>
+              <div className="field-error">{questionErrors.correctOptionIds}</div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {questionForm.options.map((opt, idx) => (
-                <div key={opt.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <input
-                    type={questionForm.type === 'multiple' ? 'checkbox' : 'radio'}
-                    name="correctOption"
-                    aria-label={`Mark option ${idx + 1} as correct`}
-                    checked={questionForm.correctOptionIds.includes(opt.id)}
-                    onChange={() => toggleCorrectOption(opt.id)}
-                  />
-                  <input
-                    type="text"
-                    className="field-control"
-                    placeholder={`Option ${idx + 1}`}
-                    value={opt.text}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setQuestionForm((p) => ({
-                        ...p,
-                        options: p.options.map((item) =>
-                          item.id === opt.id ? { ...item, text: val } : item
-                        ),
-                      }));
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
+            {questionForm.options.map((opt, idx) => (
+              <div key={opt.id} className="row-wrap" style={{ flexWrap: 'nowrap' }}>
+                <input
+                  type={questionForm.type === 'multiple' ? 'checkbox' : 'radio'}
+                  name="correctOption"
+                  aria-label={`Mark option ${idx + 1} as correct`}
+                  checked={questionForm.correctOptionIds.includes(opt.id)}
+                  onChange={() => toggleCorrectOption(opt.id)}
+                />
+                <input
+                  type="text"
+                  className="field-control"
+                  placeholder={`Option ${idx + 1}`}
+                  value={opt.text}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setQuestionForm((p) => ({
+                      ...p,
+                      options: p.options.map((item) =>
+                        item.id === opt.id ? { ...item, text: val } : item
+                      ),
+                    }));
+                  }}
+                />
+              </div>
+            ))}
           </div>
 
           <Input
@@ -808,26 +773,28 @@ export default function AdminDashboardPage() {
         size="lg"
         footer={
           <Button variant="secondary" onClick={() => setPreviewExam(null)}>
-            Close Preview
+            Close
           </Button>
         }
       >
         {previewExam && (
-          <div>
-            <p style={{ marginBottom: '0.85rem' }}>{previewExam.description}</p>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+          <div className="stack-md">
+            <p style={{ margin: 0 }}>{previewExam.description}</p>
+            <div className="row-wrap text-small">
               <span className="badge badge-primary">{previewExam.category}</span>
-              <span className="badge badge-neutral">{previewExam.durationMinutes} min</span>
-              <span className="badge badge-neutral">Pass {previewExam.passingPercentage}%</span>
+              <span>{previewExam.durationMinutes} min</span>
+              <span>• Pass {previewExam.passingPercentage}%</span>
             </div>
-            <h3 style={{ fontSize: '0.95rem', marginBottom: '0.5rem' }}>
-              Assigned Questions ({getExamQuestions(previewExam).length})
-            </h3>
-            <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.88rem' }}>
-              {getExamQuestions(previewExam).map((q) => (
-                <li key={q.id}>{q.prompt}</li>
-              ))}
-            </ol>
+            <div>
+              <h3 style={{ fontSize: '0.92rem', marginBottom: '0.45rem' }}>
+                Questions ({getExamQuestions(previewExam).length})
+              </h3>
+              <ol style={{ margin: 0, paddingLeft: '1.25rem', fontSize: '0.86rem' }} className="stack-sm">
+                {getExamQuestions(previewExam).map((q) => (
+                  <li key={q.id}>{q.prompt}</li>
+                ))}
+              </ol>
+            </div>
           </div>
         )}
       </Modal>
@@ -849,13 +816,13 @@ export default function AdminDashboardPage() {
         }
       >
         <p style={{ margin: 0 }}>
-          Are you sure you want to delete{' '}
+          Delete{' '}
           <strong>
             {deleteTarget?.kind === 'exam'
               ? deleteTarget.item.title
               : deleteTarget?.item?.prompt?.slice(0, 70)}
           </strong>
-          ? Previously submitted attempt records retain immutable snapshots and will not be lost.
+          ? Existing student submissions retain their saved question snapshots.
         </p>
       </Modal>
     </div>

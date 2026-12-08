@@ -68,7 +68,7 @@ export default function ExamHistoryPage() {
   const handleExportCsv = () => {
     const csv = generateHistoryCsv(filtered);
     downloadTextFile(csv, 'examflow-history.csv');
-    showToast(`Exported ${filtered.length} examination record(s) to CSV.`, 'success');
+    showToast(`Exported ${filtered.length} record(s) to CSV.`, 'success');
   };
 
   const columns = [
@@ -78,15 +78,13 @@ export default function ExamHistoryPage() {
       render: (sub) => (
         <div>
           <strong>{sub.examSnapshot?.title}</strong>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {sub.examSnapshot?.category}
-          </div>
+          <div className="text-small">{sub.examSnapshot?.category}</div>
         </div>
       ),
     },
     {
       key: 'date',
-      header: 'Attempt Date',
+      header: 'Date',
       render: (sub) => new Date(sub.submittedAt).toLocaleString(),
     },
     {
@@ -110,14 +108,14 @@ export default function ExamHistoryPage() {
     },
     {
       key: 'timeTaken',
-      header: 'Time Taken',
+      header: 'Duration',
       render: (sub) => formatHumanDuration(sub.timeTakenSeconds),
     },
     {
       key: 'actions',
       header: 'Actions',
       render: (sub) => (
-        <div style={{ display: 'flex', gap: '0.4rem' }}>
+        <div className="row-wrap">
           <Link to={`/results/${sub.id}`} className="btn btn-secondary btn-sm">
             View Result
           </Link>
@@ -135,7 +133,7 @@ export default function ExamHistoryPage() {
         <div>
           <h1 className="page-title">Examination History</h1>
           <p className="page-subtitle">
-            Review past scores, inspect answer explanations, and export CSV records.
+            Review previous attempts, inspect answers, and export CSV records.
           </p>
         </div>
         <div className="page-actions">
@@ -144,23 +142,16 @@ export default function ExamHistoryPage() {
             disabled={filtered.length === 0}
             onClick={handleExportCsv}
           >
-            <IconDownload size={16} />
+            <IconDownload size={15} />
             <span>Export CSV</span>
           </Button>
         </div>
       </div>
 
-      <section className="card" style={{ marginBottom: '1.25rem' }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '0.85rem',
-            alignItems: 'end',
-          }}
-        >
-          <div>
-            <label htmlFor="history-search" className="field-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
+      <section className="card section-gap">
+        <div className="filter-grid">
+          <div className="field">
+            <label htmlFor="history-search" className="field-label">
               Search Attempts
             </label>
             <SearchBar
@@ -176,20 +167,20 @@ export default function ExamHistoryPage() {
           </div>
 
           <Select
-            label="Category"
+            label="Subject"
             value={categoryFilter}
             onChange={(e) => {
               setCategoryFilter(e.target.value);
               setCurrentPage(1);
             }}
             options={[
-              { value: 'ALL', label: 'All Categories' },
+              { value: 'ALL', label: 'All Subjects' },
               ...CATEGORIES.map((c) => ({ value: c, label: c })),
             ]}
           />
 
           <Select
-            label="Result Status"
+            label="Result"
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
@@ -221,13 +212,13 @@ export default function ExamHistoryPage() {
           title="No examination history found"
           description={
             userSubmissions.length === 0
-              ? 'Complete an examination to populate your score history.'
-              : 'No attempts match your current search or filter selection.'
+              ? 'Complete an assessment to record your score history.'
+              : 'No attempts match your current filters.'
           }
           action={
             userSubmissions.length === 0 ? (
               <Link to="/exams" className="btn btn-primary btn-sm">
-                Browse Examinations
+                Browse Assessments
               </Link>
             ) : (
               <Button

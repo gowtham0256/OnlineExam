@@ -11,49 +11,26 @@ export function Navbar() {
   return (
     <header className="public-nav">
       <div className="container public-nav-inner">
-        <Link
-          to="/"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.6rem',
-            fontWeight: 700,
-            fontSize: '1.1rem',
-            color: 'var(--text-primary)',
-            textDecoration: 'none',
-          }}
-        >
-          <IconBrandLogo size={28} />
+        <Link to="/" className="brand-link">
+          <IconBrandLogo size={26} />
           <span>ExamFlow</span>
         </Link>
 
         <nav className="public-nav-links" aria-label="Primary navigation">
-          <a href="#categories" style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
-            Categories
-          </a>
-          <a href="#features" style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
-            Features
-          </a>
-          <a href="#how-it-works" style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
-            How It Works
-          </a>
-          <Link to="/exams" style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
-            Browse Exams
-          </Link>
+          <a href="#categories">Subjects</a>
+          <a href="#workflow">Workflow</a>
+          <Link to="/exams">Assessments</Link>
         </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="row-wrap">
           <ThemeToggle />
           {isAuthenticated ? (
-            <Link
-              to={isAdmin ? '/admin' : '/dashboard'}
-              className="btn btn-primary btn-sm"
-            >
-              Open Workspace
+            <Link to={isAdmin ? '/admin' : '/dashboard'} className="btn btn-primary btn-sm">
+              Open Portal
             </Link>
           ) : (
-            <Link to="/auth" className="btn btn-primary btn-sm">
-              Demo Sign In
+            <Link to="/login" className="btn btn-primary btn-sm">
+              Login
             </Link>
           )}
           <button
@@ -69,31 +46,18 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          style={{
-            borderTop: '1px solid var(--border-default)',
-            backgroundColor: 'var(--bg-surface)',
-            padding: '0.85rem 1rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.6rem',
-          }}
-        >
+        <nav aria-label="Mobile navigation" className="mobile-nav-menu">
           <a href="#categories" onClick={() => setMobileOpen(false)}>
-            Categories
+            Subjects
           </a>
-          <a href="#features" onClick={() => setMobileOpen(false)}>
-            Features
-          </a>
-          <a href="#how-it-works" onClick={() => setMobileOpen(false)}>
-            How It Works
+          <a href="#workflow" onClick={() => setMobileOpen(false)}>
+            Workflow
           </a>
           <Link to="/exams" onClick={() => setMobileOpen(false)}>
-            Browse Exams
+            Assessments
           </Link>
-          <Link to="/auth" onClick={() => setMobileOpen(false)}>
-            Demo Sign In
+          <Link to="/login" onClick={() => setMobileOpen(false)}>
+            Login
           </Link>
         </nav>
       )}

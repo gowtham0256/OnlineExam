@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { TrendLineChart } from '../components/analytics/Charts.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
-import { IconBook, IconChart, IconCheck, IconClock } from '../components/common/Icons.jsx';
 import { StatCard } from '../components/dashboard/StatCard.jsx';
 import { ExamCard } from '../components/examination/ExamCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -29,21 +27,6 @@ export default function StudentDashboardPage() {
     [userSubmissions, publishedExams]
   );
 
-  const trendData = useMemo(
-    () =>
-      [...userSubmissions]
-        .slice(0, 8)
-        .reverse()
-        .map((sub, idx) => ({
-          id: sub.id,
-          label: `#${idx + 1}`,
-          title: sub.examSnapshot?.title,
-          date: new Date(sub.submittedAt).toLocaleDateString(),
-          value: sub.result?.percentage || 0,
-        })),
-    [userSubmissions]
-  );
-
   const recentSubmissions = userSubmissions.slice(0, 5);
   const featuredExams = publishedExams.slice(0, 3);
 
@@ -53,60 +36,47 @@ export default function StudentDashboardPage() {
         <div>
           <h1 className="page-title">Welcome back, {user?.name || 'Student'}</h1>
           <p className="page-subtitle">
-            Track your examination scores, resume incomplete tests, and pick recommended practice tracks.
+            View available assessments, resume active tests, and review recent attempts.
           </p>
         </div>
         <div className="page-actions">
           <Link to="/exams" className="btn btn-primary">
-            Browse All Examinations
+            All Assessments
           </Link>
         </div>
       </div>
 
       {activeAttempt && (
         <div
-          className="alert alert-info"
+          className="alert alert-info section-gap row-between"
           role="region"
           aria-label="Incomplete examination recovery"
-          style={{
-            marginBottom: '1.25rem',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          }}
         >
           <div>
-            <strong>Incomplete Examination Detected:</strong>{' '}
+            <strong>Assessment in progress:</strong>{' '}
             <span>{activeAttempt.examSnapshot?.title}</span>
           </div>
-          <Link
-            to={`/exam/${activeAttempt.examId}/take`}
-            className="btn btn-primary btn-sm"
-          >
+          <Link to={`/exam/${activeAttempt.examId}/take`} className="btn btn-primary btn-sm">
             Continue Incomplete Examination
           </Link>
         </div>
       )}
 
-      <div className="grid-stats" style={{ marginBottom: '1.5rem' }}>
+      <div className="grid-stats section-gap">
         <StatCard
           label="Total Attempted"
           value={stats.totalAttempted}
-          helper="Submitted assessments"
-          icon={<IconBook size={18} />}
+          helper="Submitted tests"
         />
         <StatCard
-          label="Completed Exams"
+          label="Completed"
           value={stats.completedCount}
-          helper={`${stats.passCount} passed • ${stats.failCount} failed`}
-          icon={<IconCheck size={18} />}
-          accent="success"
+          helper={`${stats.passCount} passed, ${stats.failCount} failed`}
         />
         <StatCard
           label="Average Score"
           value={`${stats.averageScore}%`}
           helper={`Pass rate: ${stats.passRate}%`}
-          icon={<IconChart size={18} />}
         />
         <StatCard
           label="Highest Score"
@@ -116,34 +86,82 @@ export default function StudentDashboardPage() {
               ? `Avg time: ${formatHumanDuration(stats.averageTimeSeconds)}`
               : 'No attempts yet'
           }
-          icon={<IconClock size={18} />}
-          accent="warning"
         />
       </div>
 
-      <div className="grid-two-col" style={{ marginBottom: '1.5rem' }}>
+      <section className="section-gap">
+        <div className="card-header">
+          <h2 className="card-title" style={{ fontSize: '1.05rem' }}>
+            Available Assessments
+          </h2>
+          <Link to="/exams" className="text-small" style={{ color: 'var(--color-primary)', fontWeight: 500 }}>
+            View all ({publishedExams.length})
+          </Link>
+        </div>
+        <div className="grid-cards">
+          {featuredExams.map((exam) => (
+            <ExamCard key={exam.id} exam={exam} questions={questions} />
+          ))}
+        </div>
+      </section>
+
+      <div className="grid-two-col">
         <section className="card">
           <div className="card-header">
-            <h2 className="card-title">Performance Trend</h2>
-            <Link to="/analytics" style={{ fontSize: '0.84rem', fontWeight: 500 }}>
-              Full Analytics →
+            <h2 className="card-title">Recent Attempts</h2>
+            <Link to="/history" className="text-small" style={{ color: 'var(--color-primary)', fontWeight: 500 }}>
+              Full History
             </Link>
           </div>
-          {trendData.length > 0 ? (
-            <TrendLineChart
-              data={trendData}
-              ariaLabel="Recent examination score percentages"
-            />
-          ) : (
+
+          {recentSubmissions.length === 0 ? (
             <EmptyState
-              title="No score trend yet"
-              description="Complete your first examination to visualize score progression over time."
+              title="No examination attempts yet"
+              description="Submitted assessments and scores will appear in this table."
               action={
                 <Link to="/exams" className="btn btn-primary btn-sm">
-                  Start an Examination
+                  Start an Assessment
                 </Link>
               }
             />
+          ) : (
+            <div className="table-scroll" style={{ border: 'none' }}>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Assessment</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentSubmissions.map((sub) => (
+                    <tr key={sub.id}>
+                      <td>
+                        <strong>{sub.examSnapshot?.title}</strong>
+                        <div className="text-small">{sub.examSnapshot?.category}</div>
+                      </td>
+                      <td>{new Date(sub.submittedAt).toLocaleDateString()}</td>
+                      <td>
+                        {sub.result?.totalScore}/{sub.result?.maxMarks} ({sub.result?.percentage}%)
+                      </td>
+                      <td>
+                        <span className={`badge ${sub.result?.passed ? 'badge-success' : 'badge-error'}`}>
+                          {sub.result?.passed ? 'Passed' : 'Failed'}
+                        </span>
+                      </td>
+                      <td>
+                        <Link to={`/results/${sub.id}`} className="btn btn-secondary btn-sm">
+                          View Result
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
 
@@ -151,26 +169,19 @@ export default function StudentDashboardPage() {
           <div className="card-header">
             <h2 className="card-title">Recommended Practice</h2>
           </div>
-          <p style={{ fontSize: '0.86rem', marginBottom: '0.85rem' }}>
+          <p className="text-small" style={{ marginBottom: '0.75rem' }}>
             {userSubmissions.length > 0
-              ? 'Suggested categories prioritized by your lowest recent averages and unexplored topics:'
-              : 'Recommended starter categories to establish your baseline:'}
+              ? 'Subjects prioritized from your lowest recent scores and unattempted topics:'
+              : 'Suggested starting subjects:'}
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          <div className="stack-sm">
             {stats.recommendedCategories.map((cat) => (
               <div
                 key={cat}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.5rem',
-                  padding: '0.7rem 0.85rem',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--bg-surface-muted)',
-                }}
+                className="demo-box row-between"
+                style={{ padding: '0.6rem 0.75rem' }}
               >
-                <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{cat}</span>
+                <span style={{ fontWeight: 500, fontSize: '0.88rem' }}>{cat}</span>
                 <Link
                   to={`/exams?category=${encodeURIComponent(cat)}`}
                   className="btn btn-secondary btn-sm"
@@ -182,78 +193,6 @@ export default function StudentDashboardPage() {
           </div>
         </section>
       </div>
-
-      <section className="card" style={{ marginBottom: '1.5rem' }}>
-        <div className="card-header">
-          <h2 className="card-title">Recent Examination History</h2>
-          <Link to="/history" style={{ fontSize: '0.84rem', fontWeight: 500 }}>
-            View All History →
-          </Link>
-        </div>
-
-        {recentSubmissions.length === 0 ? (
-          <EmptyState
-            title="No examination attempts recorded"
-            description="Your completed examinations, scores, and answer reviews will appear here."
-          />
-        ) : (
-          <div className="table-scroll" style={{ border: 'none' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Examination</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Score</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentSubmissions.map((sub) => (
-                  <tr key={sub.id}>
-                    <td>
-                      <strong>{sub.examSnapshot?.title}</strong>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        {sub.examSnapshot?.category}
-                      </div>
-                    </td>
-                    <td>{new Date(sub.submittedAt).toLocaleDateString()}</td>
-                    <td>
-                      {sub.result?.totalScore}/{sub.result?.maxMarks} ({sub.result?.percentage}%)
-                    </td>
-                    <td>
-                      <span className={`badge ${sub.result?.passed ? 'badge-success' : 'badge-error'}`}>
-                        {sub.result?.passed ? 'Passed' : 'Failed'}
-                      </span>
-                    </td>
-                    <td>
-                      <Link to={`/results/${sub.id}`} className="btn btn-secondary btn-sm">
-                        View Result
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <section>
-        <div className="card-header" style={{ marginBottom: '1rem' }}>
-          <h2 className="card-title" style={{ fontSize: '1.15rem' }}>
-            Available Examinations
-          </h2>
-          <Link to="/exams" style={{ fontSize: '0.88rem', fontWeight: 500 }}>
-            See all ({publishedExams.length}) →
-          </Link>
-        </div>
-        <div className="grid-cards">
-          {featuredExams.map((exam) => (
-            <ExamCard key={exam.id} exam={exam} questions={questions} />
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

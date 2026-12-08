@@ -198,7 +198,7 @@ export function IconPrinter({ size = 16 }) {
 export function IconBrandLogo({ size = 28 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#4F46E5" />
+      <rect width="32" height="32" rx="6" fill="#2563EB" />
       <path
         d="M9 10.5C9 9.67157 9.67157 9 10.5 9H21.5C22.3284 9 23 9.67157 23 10.5V21.5C23 22.3284 22.3284 23 21.5 23H10.5C9.67157 23 9 22.3284 9 21.5V10.5Z"
         stroke="#FFFFFF"

@@ -1,33 +1,17 @@
 import { Link } from 'react-router-dom';
-import { IconAlert, IconShield } from '../components/common/Icons.jsx';
 
-function ErrorPageShell({ title, code, description, icon, primaryAction, secondaryAction }) {
+function ErrorPageShell({ title, code, description, primaryAction, secondaryAction }) {
   return (
-    <main
-      className="container"
-      style={{
-        minHeight: '80vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2rem 1rem',
-      }}
-    >
-      <div className="card" style={{ maxWidth: 500, width: '100%', textAlign: 'center', padding: '2rem' }}>
-        <div
-          className="empty-state-icon"
-          style={{ backgroundColor: 'var(--color-error-soft)', color: 'var(--color-error)' }}
-        >
-          {icon}
-        </div>
+    <main className="centered-page">
+      <div className="card centered-card">
         {code && (
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
+          <div className="text-small" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, marginBottom: '0.35rem' }}>
             {code}
           </div>
         )}
-        <h1 style={{ fontSize: '1.45rem', marginBottom: '0.5rem' }}>{title}</h1>
-        <p style={{ fontSize: '0.92rem', marginBottom: '1.5rem' }}>{description}</p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <h1 className="page-title">{title}</h1>
+        <p className="text-muted" style={{ marginBottom: '1.25rem' }}>{description}</p>
+        <div className="row-wrap" style={{ justifyContent: 'center' }}>
           {primaryAction}
           {secondaryAction}
         </div>
@@ -40,9 +24,8 @@ export function NotFoundPage() {
   return (
     <ErrorPageShell
       code="404 • PAGE NOT FOUND"
-      title="We couldn't find that route"
-      description="The page you requested does not exist or may have moved. Use the links below to return safely."
-      icon={<IconAlert size={22} />}
+      title="Page not found"
+      description="The requested route does not exist or has moved. Return to the dashboard or home page."
       primaryAction={
         <Link to="/dashboard" className="btn btn-primary">
           Go to Dashboard
@@ -50,7 +33,7 @@ export function NotFoundPage() {
       }
       secondaryAction={
         <Link to="/" className="btn btn-secondary">
-          Landing Page
+          Home
         </Link>
       }
     />
@@ -63,10 +46,9 @@ export function InvalidExamPage({ message = 'The requested examination does not 
       code="EXAMINATION UNAVAILABLE"
       title="Invalid or Unavailable Examination"
       description={message}
-      icon={<IconAlert size={22} />}
       primaryAction={
         <Link to="/exams" className="btn btn-primary">
-          Browse Examinations
+          Browse Assessments
         </Link>
       }
       secondaryAction={
@@ -81,18 +63,17 @@ export function InvalidExamPage({ message = 'The requested examination does not 
 export function UnauthorizedPage() {
   return (
     <ErrorPageShell
-      code="403 • SIMULATED ROUTE GUARD"
+      code="403 • RESTRICTED ROUTE"
       title="Administrator Role Required"
-      description="This simulated frontend route is restricted to Demo Administrator profiles. Switch to the Demo Administrator profile on the Auth page to inspect admin tools."
-      icon={<IconShield size={22} />}
+      description="This route is restricted to authorized administrator accounts. Sign in with an administrator account to open the management console."
       primaryAction={
         <Link to="/dashboard" className="btn btn-primary">
           Return to Dashboard
         </Link>
       }
       secondaryAction={
-        <Link to="/auth" className="btn btn-secondary">
-          Switch Demo Profile
+        <Link to="/login" className="btn btn-secondary">
+          Sign In
         </Link>
       }
     />

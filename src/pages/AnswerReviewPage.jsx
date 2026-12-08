@@ -49,7 +49,7 @@ export default function AnswerReviewPage() {
       <div
         role="group"
         aria-label="Filter answer review"
-        style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem' }}
+        className="row-wrap section-gap"
       >
         {[
           { key: 'all', label: `All (${submission.result?.totalQuestions || 0})` },
@@ -74,8 +74,8 @@ export default function AnswerReviewPage() {
 
       {filteredQuestions.length === 0 ? (
         <EmptyState
-          title="No questions in this filter"
-          description="Select another filter tab to inspect other questions from this attempt."
+          title="No questions match this filter"
+          description="Select another tab to review other questions from this attempt."
           action={
             <Button variant="secondary" size="sm" onClick={() => setFilter('all')}>
               Show All Questions
@@ -83,7 +83,7 @@ export default function AnswerReviewPage() {
           }
         />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="stack-md">
           {filteredQuestions.map((q, idx) => {
             const badgeClass =
               q.status === 'correct'
@@ -94,33 +94,24 @@ export default function AnswerReviewPage() {
 
             return (
               <article key={q.questionId} className="card">
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '0.5rem',
-                    marginBottom: '0.75rem',
-                  }}
-                >
-                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div className="row-between" style={{ marginBottom: '0.65rem' }}>
+                  <div className="row-wrap">
                     <span className={`badge ${badgeClass}`} style={{ textTransform: 'capitalize' }}>
                       {q.status}
                     </span>
-                    <span className="badge badge-neutral">{q.topic}</span>
-                    <span className="badge badge-neutral">{q.difficulty}</span>
+                    <span className="text-small">{q.topic}</span>
+                    <span className="text-small">• {q.difficulty}</span>
                   </div>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+                  <span className="text-small" style={{ fontWeight: 600 }}>
                     Marks: {q.marksObtained} / {q.maxMarks}
                   </span>
                 </div>
 
-                <h2 style={{ fontSize: '1.02rem', marginBottom: '0.85rem', whiteSpace: 'pre-wrap' }}>
+                <h2 style={{ fontSize: '1rem', marginBottom: '0.75rem', whiteSpace: 'pre-wrap' }}>
                   {idx + 1}. {q.prompt}
                 </h2>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', marginBottom: '0.9rem' }}>
+                <div className="stack-sm" style={{ marginBottom: '0.75rem' }}>
                   {(q.options || []).map((opt) => {
                     const isSelected = q.selectedIds.includes(opt.id);
                     const isCorrect = q.correctIds.includes(opt.id);
@@ -138,23 +129,19 @@ export default function AnswerReviewPage() {
                     return (
                       <div
                         key={opt.id}
+                        className="row-between"
                         style={{
-                          padding: '0.6rem 0.85rem',
+                          padding: '0.55rem 0.8rem',
                           borderRadius: 'var(--radius-md)',
                           border: `1px solid ${borderColor}`,
                           backgroundColor: bg,
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: '0.75rem',
-                          flexWrap: 'wrap',
-                          fontSize: '0.9rem',
+                          fontSize: '0.885rem',
                         }}
                       >
                         <span>{opt.text}</span>
-                        <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <div className="row-wrap">
                           {isSelected && <span className="badge badge-primary">Your Answer</span>}
-                          {isCorrect && <span className="badge badge-success">Correct Answer</span>}
+                          {isCorrect && <span className="badge badge-success">Correct</span>}
                         </div>
                       </div>
                     );
@@ -162,14 +149,7 @@ export default function AnswerReviewPage() {
                 </div>
 
                 {q.explanation && (
-                  <div
-                    style={{
-                      padding: '0.75rem 0.9rem',
-                      borderRadius: 'var(--radius-md)',
-                      backgroundColor: 'var(--bg-surface-muted)',
-                      fontSize: '0.875rem',
-                    }}
-                  >
+                  <div className="demo-box" style={{ fontSize: '0.85rem' }}>
                     <strong>Explanation: </strong>
                     <span>{q.explanation}</span>
                   </div>

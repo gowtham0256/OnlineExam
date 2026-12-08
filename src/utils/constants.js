@@ -48,7 +48,7 @@ export const DEFAULT_SETTINGS = {
 export const DEMO_PROFILES = [
   {
     id: 'demo-student-1',
-    name: 'Aarav Sharma',
+    name: 'E.Gowtham',
     email: 'student@examflow.demo',
     role: 'student',
     rememberMe: true,
@@ -56,7 +56,7 @@ export const DEMO_PROFILES = [
   },
   {
     id: 'demo-admin-1',
-    name: 'Dr. Meera Nair',
+    name: 'E.Gowtham',
     email: 'admin@examflow.demo',
     role: 'admin',
     rememberMe: true,

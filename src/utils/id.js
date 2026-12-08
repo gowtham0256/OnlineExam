@@ -10,7 +10,7 @@ export function generateId(prefix = 'id') {
 export function getInitials(name = '') {
   const parts = String(name)
     .trim()
-    .split(/\s+/)
+    .split(/[\s.]+/)
     .filter(Boolean);
   if (parts.length === 0) return 'EF';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();

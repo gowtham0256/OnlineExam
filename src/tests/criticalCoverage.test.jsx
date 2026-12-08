@@ -99,11 +99,13 @@ describe('Critical Examination, Timer, and Scoring 90%+ Branch Coverage', () => 
     });
     expect(result.current.remainingSeconds).toBe(10);
 
+    let synced;
     act(() => {
       vi.setSystemTime(now + 12_000);
       document.dispatchEvent(new Event('visibilitychange'));
+      synced = result.current.forceResync();
     });
-    expect(result.current.forceResync()).toBe(8);
+    expect(synced).toBe(8);
   });
 
   it('covers examNavigation edge branches', () => {

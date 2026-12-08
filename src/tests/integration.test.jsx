@@ -197,8 +197,8 @@ describe('Component and Hook Integration Tests', () => {
       </TestProviders>
     );
 
-    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
-    expect(screen.getByText(/couldn't find that route/i)).toBeInTheDocument();
+    expect(screen.getByText('Unable to load this page')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByText(/Invalid or Unavailable Examination/i)).toBeInTheDocument();
     expect(screen.getByText(/Administrator Role Required/i)).toBeInTheDocument();
     spy.mockRestore();

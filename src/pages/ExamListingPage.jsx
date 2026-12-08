@@ -46,8 +46,7 @@ export default function ExamListingPage() {
       return true;
     });
 
-    const sorted = [...list];
-    sorted.sort((a, b) => {
+    return [...list].sort((a, b) => {
       if (sortBy === 'title-asc') return a.title.localeCompare(b.title);
       if (sortBy === 'duration-asc') return a.durationMinutes - b.durationMinutes;
       if (sortBy === 'duration-desc') return b.durationMinutes - a.durationMinutes;
@@ -56,7 +55,6 @@ export default function ExamListingPage() {
       }
       return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
     });
-    return sorted;
   }, [exams, debouncedSearch, category, difficulty, durationFilter, sortBy]);
 
   const {
@@ -83,22 +81,15 @@ export default function ExamListingPage() {
         <div>
           <h1 className="page-title">Examination Catalog</h1>
           <p className="page-subtitle">
-            Browse curated technical and aptitude examinations across {CATEGORIES.length} categories.
+            Search and filter assessments across {CATEGORIES.length} subjects.
           </p>
         </div>
       </div>
 
-      <section className="card" style={{ marginBottom: '1.25rem' }} aria-label="Filter examinations">
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '0.85rem',
-            alignItems: 'end',
-          }}
-        >
-          <div style={{ gridColumn: 'span 1' }}>
-            <label htmlFor="exam-search" className="field-label" style={{ display: 'block', marginBottom: '0.35rem' }}>
+      <section className="card section-gap" aria-label="Filter examinations">
+        <div className="filter-grid">
+          <div className="field">
+            <label htmlFor="exam-search" className="field-label">
               Search Examinations
             </label>
             <SearchBar
@@ -108,13 +99,13 @@ export default function ExamListingPage() {
                 setSearchText(val);
                 setCurrentPage(1);
               }}
-              placeholder="Search by title, topic..."
+              placeholder="Search title or topic..."
               ariaLabel="Search examinations"
             />
           </div>
 
           <Select
-            label="Category"
+            label="Subject"
             value={category}
             onChange={(e) => {
               const val = e.target.value;
@@ -124,7 +115,7 @@ export default function ExamListingPage() {
               else setSearchParams({ category: val });
             }}
             options={[
-              { value: 'ALL', label: 'All Categories' },
+              { value: 'ALL', label: 'All Subjects' },
               ...CATEGORIES.map((c) => ({ value: c, label: c })),
             ]}
           />
@@ -175,7 +166,7 @@ export default function ExamListingPage() {
       {paginatedItems.length === 0 ? (
         <EmptyState
           title="No matching examinations found"
-          description="Try clearing one or more filters or searching with a broader keyword."
+          description="Clear one or more filters or search with another keyword."
           action={
             <Button variant="secondary" onClick={resetFilters}>
               Clear All Filters

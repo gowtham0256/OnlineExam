@@ -28,9 +28,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loginDemo = useCallback(
-    (role = 'student', rememberMe = true) => {
+    (_role = 'student', rememberMe = true) => {
       const template =
-        DEMO_PROFILES.find((p) => p.role === role) || DEMO_PROFILES[0];
+        DEMO_PROFILES.find((p) => p.role === 'student') || DEMO_PROFILES[0];
       const existing = users.find((u) => u.email === template.email) || template;
       const sessionProfile = { ...existing, rememberMe };
       setUser(sessionProfile);
@@ -59,7 +59,7 @@ export function AuthProvider({ children }) {
   );
 
   const registerDemoProfile = useCallback(
-    ({ name, email, role = 'student', rememberMe = true }) => {
+    ({ name, email, rememberMe = true }) => {
       const cleanName = normalizeText(name, 80);
       const cleanEmail = normalizeText(email, 120).toLowerCase();
 
@@ -75,7 +75,7 @@ export function AuthProvider({ children }) {
         id: generateId('user'),
         name: cleanName,
         email: cleanEmail,
-        role: role === 'admin' ? 'admin' : 'student',
+        role: 'student',
         rememberMe,
         createdAt: new Date().toISOString(),
       };
